@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm kiếm ảnh hoa - Flower Image Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .upload-area:hover {
+            transform: translateY(-5px);
+        }
+
+        .upload-box {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-box:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Weight Controls */
+        .weight-controls {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .weight-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .weight-sliders {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .weight-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .weight-item label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .weight-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .weight-value {
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        /* Results Area */
+        .results-area {
+            display: none;
+        }
+
+        .query-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .query-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .query-image {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .query-image img {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .result-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .result-info {
+            padding: 15px;
+        }
+
+        .result-filename {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .result-similarity {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .similarity-bar {
+            background: #e0e0e0;
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .similarity-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Buttons */
+        .btn-search {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-search:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-search:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Message */
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .message.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .weight-sliders {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌸 Tìm kiếm ảnh hoa thông minh</h1>
+            <p>Tìm kiếm ảnh hoa tương tự bằng AI</p>
+            <div class="stats">
+                📊 Cơ sở dữ liệu: <span id="totalImages">{{ total_images }}</span> ảnh | 
+                📐 Số chiều feature: <span id="featureDim">{{ feature_dim }}</span>
+            </div>
+        </div>
+
+        <div class="upload-area">
+            <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📸</div>
+                <div class="upload-text">Nhấp để tải ảnh lên</div>
+                <div class="upload-hint">Hỗ trợ: JPG, PNG, JPEG, GIF, WEBP (tối đa 16MB)</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*">
+            <div id="fileName" style="margin-top: 10px; color: #666;"></div>
+        </div>
+
+        <div class="weight-controls">
+            <div class="weight-title">⚙️ Điều chỉnh trọng số đặc trưng</div>
+            <div class="weight-sliders">
+                <div class="weight-item">
+                    <label>🎨 Màu sắc (Color)</label>
+                    <input type="range" id="colorWeight" min="0" max="2" step="0.1" value="1.0">
+                    <span class="weight-value" id="colorValue">1.0</span>
+                </div>
+                <div class="weight-item">
+                    <label>📐 Hình dạng (Shape)</label>
+                    <input type="range" id="shapeWeight" min="0" max="2" step="0.1" value="1.0">
+                    <span class="weight-value" id="shapeValue">1.0</span>
+                </div>
+                <div class="weight-item">
+                    <label>🔍 Kết cấu (Texture)</label>
+                    <input type="range" id="textureWeight" min="0" max="2" step="0.1" value="1.0">
+                    <span class="weight-value" id="textureValue">1.0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="message" id="message"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Đang tìm kiếm...</div>
+        </div>
+
+        <div class="results-area" id="resultsArea">
+            <div class="query-section">
+                <div class="query-title">🔍 Ảnh truy vấn</div>
+                <div class="query-image">
+                    <img id="queryImage" alt="Query image">
+                </div>
+                <div style="text-align: center; color: #666;" id="searchInfo"></div>
+            </div>
+
+            <div class="query-title">✨ Kết quả tìm kiếm (5 ảnh giống nhất)</div>
+            <div class="results-grid" id="resultsGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Hiển thị giá trị weights
+        document.getElementById('colorWeight').addEventListener('input', function() {
+            document.getElementById('colorValue').textContent = this.value;
+        });
+        document.getElementById('shapeWeight').addEventListener('input', function() {
+            document.getElementById('shapeValue').textContent = this.value;
+        });
+        document.getElementById('textureWeight').addEventListener('input', function() {
+            document.getElementById('textureValue').textContent = this.value;
+        });
+
+        // Xử lý upload file
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = `Đã chọn: ${file.name}`;
+                searchImage(file);
+            }
+        });
+
+        async function searchImage(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('color_weight', document.getElementById('colorWeight').value);
+            formData.append('shape_weight', document.getElementById('shapeWeight').value);
+            formData.append('texture_weight', document.getElementById('textureWeight').value);
+
+            // Hiển thị loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultsArea').style.display = 'none';
+            document.getElementById('message').style.display = 'none';
+
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Có lỗi xảy ra: ' + error.message, 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            // Hiển thị ảnh truy vấn
+            document.getElementById('queryImage').src = data.query_url + '?t=' + Date.now();
+            document.getElementById('searchInfo').innerHTML = `
+                ⏱️ Thời gian tìm kiếm: ${data.search_time}ms | 
+                📊 Tổng số ảnh: ${data.total_images} |
+                ⚙️ Trọng số: Màu=${data.weights_used.color}, Hình dạng=${data.weights_used.shape}, Kết cấu=${data.weights_used.texture}
+            `;
+
+            // Hiển thị kết quả
+            const resultsGrid = document.getElementById('resultsGrid');
+            resultsGrid.innerHTML = '';
+
+            if (data.results.length === 0) {
+                resultsGrid.innerHTML = '<div style="text-align: center; padding: 40px;">Không tìm thấy kết quả nào</div>';
+            } else {
+                data.results.forEach((result, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'result-card';
+                    card.onclick = () => window.open(`/images/${result.filename}`, '_blank');
+                    
+                    const similarityColor = getSimilarityColor(result.similarity);
+                    
+                    card.innerHTML = `
+                        <img class="result-image" src="/images/${result.filename}" alt="${result.filename}" onerror="this.src='https://via.placeholder.com/250?text=No+Image'">
+                        <div class="result-info">
+                            <div class="rank-badge">#${index + 1}</div>
+                            <div class="result-filename">${result.filename}</div>
+                            <div class="result-similarity" style="color: ${similarityColor}">
+                                ${result.similarity_percent}% tương tự
+                            </div>
+                            <div class="similarity-bar">
+                                <div class="similarity-fill" style="width: ${result.similarity_percent}%; background: linear-gradient(90deg, #667eea, ${similarityColor});"></div>
+                            </div>
+                        </div>
+                    `;
+                    resultsGrid.appendChild(card);
+                });
+            }
+
+            document.getElementById('resultsArea').style.display = 'block';
+            
+            // Scroll đến kết quả
+            document.getElementById('resultsArea').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function getSimilarityColor(similarity) {
+            if (similarity > 0.8) return '#4caf50';
+            if (similarity > 0.6) return '#ff9800';
+            return '#f44336';
+        }
+
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = msg;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Cập nhật thống kê
+        async function updateStats() {
+            try {
+                const response = await fetch('/stats');
+                const data = await response.json();
+                document.getElementById('totalImages').textContent = data.total_images;
+                document.getElementById('featureDim').textContent = data.feature_dimension;
+            } catch (error) {
+                console.error('Không thể cập nhật stats:', error);
+            }
+        }
+
+        // Cập nhật stats mỗi 30 giây
+        setInterval(updateStats, 30000);
+    </script>
+</body>
+</html>

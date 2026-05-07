@@ -1,0 +1,49 @@
+<!-- file: templates/search.html -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả tìm kiếm - Hệ thống tìm kiếm ảnh hoa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-flower"></i> KẾT QUẢ TÌM KIẾM</h1>
+            <a href="/" class="btn-back"><i class="fas fa-arrow-left"></i> Quay lại</a>
+        </header>
+
+        <div class="results-detail">
+            <div class="query-section">
+                <h3>Ảnh truy vấn:</h3>
+                <img src="{{ url_for('static', filename='uploads/' + query_image) }}" alt="Query Image" class="query-image">
+            </div>
+
+            <div class="results-section">
+                <h3>Top 5 ảnh tương tự nhất:</h3>
+                <div class="results-grid">
+                    {% for result in results %}
+                    <div class="result-card">
+                        <img src="{{ url_for('get_image', filename=result.filename) }}" alt="{{ result.filename }}">
+                        <div class="result-info">
+                            <p class="filename">{{ result.filename }}</p>
+                            <div class="similarity-bar">
+                                <div class="similarity-fill" style="width: {{ result.similarity_percent }}%"></div>
+                            </div>
+                            <p class="similarity">{{ result.similarity_percent }}% tương đồng</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 - Hệ thống tìm kiếm ảnh hoa</p>
+    </footer>
+</body>
+</html>

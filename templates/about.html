@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giới thiệu - Flower Image Search</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            color: #555;
+        }
+
+        .feature-list li:before {
+            content: "🌸 ";
+            color: #667eea;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .back-button:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🌸 Giới thiệu về hệ thống</h1>
+            <p>Hệ thống tìm kiếm ảnh hoa thông minh sử dụng các kỹ thuật xử lý ảnh và học máy để tìm kiếm những bông hoa tương tự.</p>
+            
+            <h2>🎯 Công nghệ sử dụng</h2>
+            <ul class="feature-list">
+                <li>Trích xuất đặc trưng màu sắc bằng HSV Histogram</li>
+                <li>Trích xuất đặc trưng kết cấu bằng LBP (Local Binary Pattern)</li>
+                <li>Trích xuất đặc trưng hình dạng bằng Contour Analysis</li>
+                <li>Tìm kiếm tương tự bằng Cosine Similarity</li>
+                <li>Lưu trữ vector đặc trưng trong MySQL</li>
+            </ul>
+
+            <h2>📊 Feature Vector</h2>
+            <p>Mỗi ảnh được biểu diễn bằng vector 543 chiều:</p>
+            <ul class="feature-list">
+                <li>512 chiều cho đặc trưng màu sắc (HSV Histogram)</li>
+                <li>26 chiều cho đặc trưng kết cấu (LBP)</li>
+                <li>5 chiều cho đặc trưng hình dạng cơ bản</li>
+            </ul>
+
+            <h2>⚙️ Cách sử dụng</h2>
+            <p>1. Tải ảnh hoa lên hệ thống<br>
+            2. Điều chỉnh trọng số cho từng loại đặc trưng (nếu cần)<br>
+            3. Hệ thống sẽ tự động tìm 5 ảnh giống nhất<br>
+            4. Kết quả hiển thị kèm độ tương tự (%)</p>
+
+            <h2>💡 Mẹo</h2>
+            <p>- Tăng trọng số Màu sắc nếu bạn muốn tìm hoa cùng màu<br>
+            - Tăng trọng số Hình dạng để tìm hoa cùng cấu trúc cánh<br>
+            - Tăng trọng số Kết cấu để tìm hoa có bề mặt tương tự</p>
+
+            <a href="/" class="back-button">← Quay lại tìm kiếm</a>
+        </div>
+    </div>
+</body>
+</html>
